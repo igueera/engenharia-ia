@@ -22,6 +22,8 @@ def carregar(caminho):
 
 
 def calcular_media(notas):
+    if not notas:
+        raise ValueError("Não é possível calcular a média de uma lista vazia.")
     return sum(notas) / len(notas)
 
 def agrupar_por_categoria(avaliacoes):
