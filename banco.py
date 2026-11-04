@@ -1,5 +1,5 @@
 import sqlite3
-
+from analise import carregar
 
 
 def conectar(caminho):
@@ -22,14 +22,36 @@ def criar_tabelas(conexao):
             resposta TEXT NOT NULL,
             nota INTEGER NOT NULL CHECK (nota BETWEEN 1 AND 5),
             categoria TEXT NOT NULL,
-            curador_id INTEGER NOT NULL REFERENCES curadores(id)
+            curador_id INTEGER NOT NULL REFERENCES curadores(id),
+            UNIQUE (pergunta, resposta, curador_id)
         )
     """)
     conexao.commit()
 
 
+def obter_curador_id(conexao, nome):
+    conexao.execute("INSERT OR IGNORE INTO curadores (nome) VALUES (?)", (nome,))
+    linha = conexao.execute("SELECT id FROM curadores WHERE nome = ?", (nome,)).fetchone()
+    return linha[0]
+
+
+def importar_csv(conexao, caminho_csv):
+    avaliacoes, problemas = carregar(caminho_csv)
+    for a in avaliacoes:
+        curador_id = obter_curador_id(conexao, a["curador"])
+        conexao.execute(
+            "INSERT OR IGNORE INTO avaliacoes (pergunta, resposta, nota, categoria, curador_id) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (a["pergunta"], a["resposta"], a["nota"], a["categoria"], curador_id),
+        )
+    conexao.commit()
+    return problemas
+
+
 if __name__ == "__main__":
     conexao = conectar("curadoria.db")
     criar_tabelas(conexao)
+    problemas = importar_csv(conexao, "avaliacoes.csv")
+    total = conexao.execute("SELECT COUNT(*) FROM avaliacoes").fetchone()[0]
+    print(f"Linhas ignoradas: {len(problemas)}. Avaliações no banco: {total}.")
     conexao.close()
-    print("Tabelas criadas.")
