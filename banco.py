@@ -48,10 +48,23 @@ def importar_csv(conexao, caminho_csv):
     return problemas
 
 
+def media_por_categoria(conexao):
+    cursor = conexao.execute("""
+        SELECT categoria, ROUND(AVG(nota), 2)
+        FROM avaliacoes
+        GROUP BY categoria
+        ORDER BY categoria
+    """)
+    return cursor.fetchall()
+
+
 if __name__ == "__main__":
     conexao = conectar("curadoria.db")
     criar_tabelas(conexao)
     problemas = importar_csv(conexao, "avaliacoes.csv")
     total = conexao.execute("SELECT COUNT(*) FROM avaliacoes").fetchone()[0]
     print(f"Linhas ignoradas: {len(problemas)}. Avaliações no banco: {total}.")
+    print("Média por categoria:")
+    for categoria, media in media_por_categoria(conexao):
+        print(f"  {categoria}: {media}")
     conexao.close()
