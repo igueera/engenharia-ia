@@ -58,6 +58,16 @@ def media_por_categoria(conexao):
     return cursor.fetchall()
 
 
+def categorias_abaixo_de_4(conexao):
+    cursor = conexao.execute("""
+        SELECT categoria, ROUND(AVG(nota), 2)
+        FROM avaliacoes
+        GROUP BY categoria
+        HAVING AVG(nota) < 4
+        ORDER BY categoria
+""")
+    return cursor.fetchall()
+
 if __name__ == "__main__":
     conexao = conectar("curadoria.db")
     criar_tabelas(conexao)
@@ -66,5 +76,8 @@ if __name__ == "__main__":
     print(f"Linhas ignoradas: {len(problemas)}. Avaliações no banco: {total}.")
     print("Média por categoria:")
     for categoria, media in media_por_categoria(conexao):
+        print(f"  {categoria}: {media}")
+    print("Média por categoria:")
+    for categoria, media in categorias_abaixo_de_4(conexao):
         print(f"  {categoria}: {media}")
     conexao.close()
