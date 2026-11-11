@@ -80,19 +80,33 @@ def curadores_com_mais_notas_baixas(conexao):
     """)
     return cursor.fetchall()
 
+def avaliacoes_da_categoria(conexao, categoria):
+    cursor = conexao.execute(
+        "SELECT pergunta, nota FROM avaliacoes WHERE categoria = ? ORDER BY id",
+        (categoria,),
+    )
+    return cursor.fetchall()
+
 if __name__ == "__main__":
     conexao = conectar("curadoria.db")
     criar_tabelas(conexao)
     problemas = importar_csv(conexao, "avaliacoes.csv")
     total = conexao.execute("SELECT COUNT(*) FROM avaliacoes").fetchone()[0]
     print(f"Linhas ignoradas: {len(problemas)}. Avaliações no banco: {total}.")
+
     print("Média por categoria:")
     for categoria, media in media_por_categoria(conexao):
         print(f"  {categoria}: {media}")
+
     print("Média por categoria:")
     for categoria, media in categorias_abaixo_de_4(conexao):
         print(f"  {categoria}: {media}")
+
     print("Curadores com mais notas até 2:")
     for nome, total in curadores_com_mais_notas_baixas(conexao):
         print(f"  {nome}: {total}")
+        
+    print("Avaliações da categoria trocas:")
+    for pergunta, nota in avaliacoes_da_categoria(conexao, "trocas"):
+        print(f"  [{nota}] {pergunta}")
     conexao.close()
