@@ -68,6 +68,18 @@ def categorias_abaixo_de_4(conexao):
 """)
     return cursor.fetchall()
 
+def curadores_com_mais_notas_baixas(conexao):
+    cursor = conexao.execute("""
+        SELECT curadores.nome, COUNT(*)
+        FROM avaliacoes
+        JOIN curadores ON avaliacoes.curador_id = curadores.id
+        WHERE avaliacoes.nota <= 2
+        GROUP BY curadores.nome
+        ORDER BY COUNT(*) DESC
+        LIMIT 3
+    """)
+    return cursor.fetchall()
+
 if __name__ == "__main__":
     conexao = conectar("curadoria.db")
     criar_tabelas(conexao)
@@ -80,4 +92,7 @@ if __name__ == "__main__":
     print("Média por categoria:")
     for categoria, media in categorias_abaixo_de_4(conexao):
         print(f"  {categoria}: {media}")
+    print("Curadores com mais notas até 2:")
+    for nome, total in curadores_com_mais_notas_baixas(conexao):
+        print(f"  {nome}: {total}")
     conexao.close()
